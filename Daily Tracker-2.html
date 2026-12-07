@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Tracker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fffaf0;--card:#fff;--text:#1f1b2e;--muted:#6b6580;--line:#e8e2f3}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15121f;--card:#221d33;--text:#f4f0ff;--muted:#a79fc2;--line:#383050}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:21px}.grow{flex:1;min-width:180px}
+.ring{position:relative;width:74px;height:74px}.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.top input[type=date]{padding:7px 9px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--text);margin-top:6px}
+.small{font-size:13px;color:var(--muted)}
+nav.main{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 12px}
+nav.main button{border:0;border-radius:14px;padding:12px 2px;font-weight:700;color:#fff;opacity:.55;transition:.2s}
+nav.main button.on{opacity:1;transform:translateY(-3px) scale(1.03);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.panel{border-radius:20px;padding:14px;color:#fff;animation:pop .3s}
+@keyframes pop{from{transform:scale(.97);opacity:.5}to{transform:none;opacity:1}}
+.card{background:var(--card);color:var(--text);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px}
+.card input[type=text],.card input[type=time],.card input[type=number],.card textarea{width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--text)}
+.card input:focus,.card textarea:focus{outline:none;border-color:var(--c)}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>input{flex:1;min-width:120px}
+.btn{background:var(--c);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700}
+.btn:active,.tg:active{transform:scale(.96)}
+.tg{display:flex;align-items:center;gap:14px;width:100%;padding:18px;margin-bottom:12px;border-radius:16px;border:3px dashed var(--line);background:var(--card);color:var(--text);text-align:left;transition:.25s}
+.tg span{font-size:34px}.tg b{display:block;font-size:19px}.tg small{color:var(--muted);font-size:13px}
+.tg.on{background:linear-gradient(135deg,#00c853,#b2ff59);border:3px solid #00a043;color:#06381a;box-shadow:0 6px 16px rgba(0,160,67,.4)}
+.tg.on small{color:#06381a}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;border:2px solid rgba(255,255,255,.8);background:var(--tc,transparent);color:#fff;border-radius:99px;padding:10px 6px;font-weight:700;font-size:14px;transition:.2s}
+.tabs button.on{background:#fff;color:var(--tc,var(--c));box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.tg.on.col{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:var(--g2);color:#fff;box-shadow:0 6px 16px var(--g2)}
+.tg.on.col small{color:#fff}
+.tgt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}
+.tgt h3{margin:0;font-size:16px;flex:1 1 100%}
+.tgt input{max-width:140px}
+.stat{font-weight:700;font-size:13px}
+.tabs button.ok::after{content:" ✓"}
+.tm{margin:-4px 0 12px;display:flex;gap:8px;align-items:center;color:var(--text)}
+.tm input{max-width:140px}
+.quote{border-left:5px solid var(--c);padding:6px 12px;margin:8px 0;font-style:italic}
+.quote small{display:block;font-style:normal;color:var(--muted);margin-top:4px}
+.streak{display:inline-block;background:linear-gradient(135deg,#ff8a00,#ff3d71);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800}
+.chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:10px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:0;background:none;padding:0;color:var(--muted);font-size:10px}
+.bar i{display:block;width:100%;min-height:4px;border-radius:6px 6px 0 0;background:var(--c);opacity:.55;transition:.3s}
+.bar.on i{opacity:1;box-shadow:0 0 0 2px var(--text)}
+.hist{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:var(--bg);color:var(--text);padding:10px;border-radius:10px;margin-bottom:6px}
+.hist.on{outline:2px solid var(--c)}.hist b{white-space:nowrap}.hist span{flex:1;font-size:13px;color:var(--muted)}
+.gc{border-radius:14px;padding:12px;margin-bottom:12px;color:#fff}
+.gc h3{margin:0 0 8px;font-size:22px}
+.gc .in{background:var(--card);color:var(--text);border-radius:10px;padding:10px}
+.pbar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%;background:var(--c);transition:.3s}
+ul{list-style:none;padding:0;margin:8px 0 0}
+li{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:var(--bg);margin-bottom:6px;animation:pop .25s}
+li input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:0 0 auto}
+li span.t{flex:1;word-break:break-word;outline:none;border-radius:6px;padding:2px 4px}
+li span.t:focus{background:var(--card);box-shadow:0 0 0 2px var(--c)}
+li.done span.t{text-decoration:line-through;opacity:.55}
+li button{background:none;border:0;color:var(--muted);font-size:18px}
+.tag{font-size:12px;background:var(--c);color:#fff;border-radius:99px;padding:2px 8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,90px);background:#1f1b2e;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;transition:.3s;z-index:20}
+#toast.show{transform:translate(-50%,0)}
+.conf{position:fixed;top:-10px;width:10px;height:14px;z-index:30;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(720deg);opacity:.8}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="grow"><h1 id="hi"></h1><div class="small" id="dt"></div><input type="date" id="dp" aria-label="Jump to any date"></div>
+    <div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="arc" cx="37" cy="37" r="31" fill="none" stroke="#ff3d71" stroke-width="8" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="195" style="transition:.5s"/></svg><b id="pct">0%</b></div>
+  </div>
+  <nav class="main" id="main"></nav>
+  <div id="view"></div>
+</div>
+<div id="toast"></div>
+<script>
+const K='daily-tracker-v3';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))||JSON.parse(localStorage.getItem('daily-tracker-v2'))||JSON.parse(localStorage.getItem('daily-tracker-v1'))}catch(e){}
+S=S||{};S.days=S.days||{};S.weekly=S.weekly||[];S.yearly=S.yearly||[];
+Object.values(S.days).forEach(d=>{ // migrate older records
+  if(d.wake&&d.wakeOn===undefined){d.wakeOn=true;d.wakeAt=d.wake}
+  if(d.workoutDone&&d.workoutOn===undefined)d.workoutOn=true;
+  if(d.pujaDone&&d.pujaOn===undefined)d.pujaOn=true;
+  if(typeof d.journal==='string'&&d.journal.trim()&&d.journalOn===undefined)d.journalOn=true;
+  if((d.bookTitle||+d.pages)&&d.readOn===undefined)d.readOn=true;
+});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const TODAY=iso(new Date());let date=TODAY,sec='morning';
+const tab={morning:'wakeOn',night:'readOn'};
+const SECS={
+ morning:{n:'🌅 Morning',c:'#ff8a00',bg:'linear-gradient(135deg,#ff8a00,#ffd23f)'},
+ goals:{n:'🎯 Goals',c:'#0090ff',bg:'linear-gradient(135deg,#0090ff,#00d4c8)'},
+ night:{n:'🌙 Night',c:'#7b2ff7',bg:'linear-gradient(135deg,#7b2ff7,#ff4ecd)'},
+ others:{n:'📌 Others',c:'#ff3d71',bg:'linear-gradient(135deg,#ff3d71,#ff9a3d)'}
+};
+const GITA=[['You have the right to your actions, never to their results. Act without clinging to the fruit.','Bhagavad Gita 2.47'],['Joy and sorrow come and go like the seasons. Learn to bear them calmly.','Bhagavad Gita 2.14'],['Lift yourself by your own mind. The mind can be your best friend or your worst enemy.','Bhagavad Gita 6.5'],['Stay steady in success and failure. That evenness of mind is called yoga.','Bhagavad Gita 2.48'],['Yoga removes sorrow for one who is balanced in eating, sleep, work and rest.','Bhagavad Gita 6.17'],['Nothing in this world purifies like knowledge.','Bhagavad Gita 4.38'],['Do your duty with devotion, and you reach the highest.','Bhagavad Gita 3.19']];
+const RAM=[['Truth and dharma are the root of all happiness. Stay truthful even when it is hard.','Ramayana'],['Mother and motherland are greater than heaven itself.','Ramayana'],['Patience and courage turn the hardest exile into a journey of growth.','Ramayana'],['A promise kept is the truest strength.','Ramayana'],['Be humble in victory and calm in loss. That marks a noble person.','Ramayana'],['Devotion joined with action can cross even an ocean.','Ramayana'],['In the end it is truth that wins, not force.','Ramayana']];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dayOf=ds=>S.days[ds]||(S.days[ds]={daily:[],events:[]});
+const day=()=>dayOf(date);
+const list=n=>n==='weekly'?S.weekly:n==='yearly'?S.yearly:(day()[n]=day()[n]||[]);
+const $=id=>document.getElementById(id);
+const nowTime=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmt=ds=>new Date(ds+'T00:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+function confetti(){const c=['#ff8a00','#ffd23f','#0090ff','#00d4c8','#7b2ff7','#ff4ecd','#ff3d71'];
+  for(let i=0;i<36;i++){const e=document.createElement('div');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=c[i%c.length];
+  e.style.setProperty('--dx',(Math.random()*160-80)+'px');e.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}
+
+/* ---------- scoring ---------- */
+const flags={morning:['wakeOn','workoutOn','pujaOn'],night:['readOn','journalOn','manifestOn']};
+function items(s,ds){const d=S.days[ds];if(!d)return[];
+  if(flags[s])return flags[s].map(k=>!!d[k]);
+  return (d[s==='goals'?'daily':'events']||[]).map(i=>i.d)}
+const secPct=(s,ds)=>{const a=items(s,ds);return a.length?Math.round(a.filter(Boolean).length/a.length*100):0};
+const allPct=ds=>{const a=Object.keys(SECS).flatMap(s=>items(s,ds));return a.length?Math.round(a.filter(Boolean).length/a.length*100):0};
+function streak(f){let n=0;for(let i=0;i<500;i++){const d=new Date();d.setDate(d.getDate()-i);if(f(iso(d))>0)n++;else if(i>0)break}return n}
+function summary(s,ds){const d=S.days[ds]||{};
+  if(s==='morning')return [d.wakeOn?'⏰ '+(d.wakeAt||''):'',d.workoutOn?'💪 workout':'',d.pujaOn?'🪔 puja':''].filter(Boolean).join(' · ')||'nothing marked';
+  if(s==='night')return [d.readOn?'📖 '+(d.bookTitle||'read')+(+d.pages?' ('+d.pages+'p)':''):'',d.journalOn?'✍️ journal':'',d.manifestOn?'✨ manifest':''].filter(Boolean).join(' · ')||'nothing marked';
+  const a=d[s==='goals'?'daily':'events']||[];
+  return a.length?a.filter(i=>i.d).length+'/'+a.length+' done: '+a.map(i=>i.t).join(', '):'no entries'}
+
+/* ---------- lists ---------- */
+function listUI(n,ph,time){const a=list(n),dn=a.filter(i=>i.d).length;
+  return `<div class="row"><input type="text" id="ni-${n}" placeholder="${ph}" onkeydown="if(event.key==='Enter')addItem('${n}')">
+  ${time?`<input type="time" id="nt-${n}" style="max-width:120px;flex:0 0 auto">`:''}<button class="btn" onclick="addItem('${n}')">+ Add</button></div>
+  ${a.length?`<div class="pbar"><i style="width:${dn/a.length*100}%"></i></div><div class="small">${dn} of ${a.length} done · tap text to edit</div>`:''}
+  <ul>${a.map((i,x)=>`<li class="${i.d?'done':''}"><input type="checkbox" ${i.d?'checked':''} onchange="tog('${n}',${x})">
+  <span class="t" contenteditable="true" onblur="edit('${n}',${x},this.textContent)">${esc(i.t)}</span>${i.time?`<b class="tag">${esc(i.time)}</b>`:''}<button onclick="del('${n}',${x})">✕</button></li>`).join('')||'<li class="small">Nothing yet. Add your first one!</li>'}</ul>`}
+function addItem(n){const el=$('ni-'+n),t=el.value.trim();if(!t){toast('Type something first ✏️');return}
+  const tm=$('nt-'+n);list(n).push({t,d:false,time:tm?tm.value:''});save();render();toast('Added ✅');$('ni-'+n).focus()}
+function tog(n,i){const it=list(n)[i];it.d=!it.d;save();render();if(it.d){toast('Nice work! 💪');if(Math.random()<.4)confetti()}}
+function del(n,i){list(n).splice(i,1);save();render();toast('Removed')}
+function edit(n,i,v){v=v.trim();const it=list(n)[i];if(v&&it&&v!==it.t){it.t=v;save();toast('Updated ✏️')}}
+
+/* ---------- big mark buttons ---------- */
+const TG={wakeOn:['☀️',"I'm awake right now",'Awake at'],workoutOn:['💪','Workout done','Done at'],pujaOn:['🪔','Puja done','Done at'],
+  readOn:['📖','Book reading done','Done at'],journalOn:['✍️','Journal written','Done at'],manifestOn:['✨','Manifesting done','Done at']};
+function tgl(k){const d=day(),[e,l,w]=TG[k],on=!!d[k],at=k.replace('On','At');
+  const c=TC[k];return `<button class="tg ${on?'on':''} ${c?'col':''}" ${c?`style="--g1:${c[0]};--g2:${c[1]}"`:''} onclick="flip('${k}')"><span>${on?'✅':e}</span><div><b>${l}</b><small>${on?w+' '+esc(d[at]||''):'Tap to mark'}</small></div></button>`}
+function flip(k){const d=day(),at=k.replace('On','At');d[k]=!d[k];
+  if(d[k]){d[at]=date===TODAY?nowTime():(d[at]||'');toast('Marked ✅');confetti()}else{d[at]='';toast('Unmarked')}
+  save();render()}
+const dayIdx=()=>Math.floor(new Date(date+'T00:00Z')/864e5);
+
+const TC={wakeOn:['#0090ff','#00d4c8'],workoutOn:['#e0115f','#ff4ecd'],pujaOn:['#00a86b','#5ad66f']};
+const TL={wakeOn:'Wake up',workoutOn:'Workout',pujaOn:'Puja',readOn:'Reading',journalOn:'Journal',manifestOn:'Manifest'};
+function targetUI(){const d=day(),t=S.wakeTarget||'';let st='';
+  if(t&&d.wakeOn&&d.wakeAt){const m=x=>+x.slice(0,2)*60+ +x.slice(3,5),df=m(d.wakeAt)-m(t);
+    st=df<=0?`<span class="stat" style="color:#0a7a3d">✅ On time${df<0?' ('+(-df)+' min early)':''}</span>`:`<span class="stat" style="color:#c62828">⏰ ${df} min late</span>`}
+  return `<div class="card tgt"><h3>🎯 Target wake-up time</h3><input type="time" value="${t}" onchange="S.wakeTarget=this.value;save();render();toast('Target saved 🎯')">${st}<span class="small" style="flex:1 1 100%">Stays fixed every day until you change it.</span></div>`}
+function body(){const d=day();
+ if(flags[sec]){const k=tab[sec];let x='';
+  const tabs=`<div class="tabs">${flags[sec].map(t=>`<button class="${tab[sec]===t?'on':''} ${d[t]?'ok':''}" ${TC[t]?`style="--tc:${TC[t][0]}"`:''} onclick="tab['${sec}']='${t}';render()">${TG[t][0]} ${TL[t]}</button>`).join('')}</div>`;
+  if(k==='wakeOn'&&d.wakeOn)x=`<div class="tm">Adjust time: <input type="time" value="${d.wakeAt||''}" onchange="day().wakeAt=this.value;save();render()"></div>`;
+  if(k==='wakeOn')x+=targetUI();
+  if(k==='pujaOn'){const q=dayIdx()%2?GITA:RAM,z=q[Math.floor(dayIdx()/2)%q.length];x=`<div class="card"><h3>🙏 Thought of the day</h3><div class="quote">“${z[0]}”<small>${z[1]}</small></div></div>`}
+  if(k==='readOn')x=`<div class="card"><input type="text" placeholder="Book title (optional)" value="${esc(d.bookTitle)}" oninput="day().bookTitle=this.value;save()" style="margin-bottom:8px"><input type="number" min="0" placeholder="Pages read (optional)" value="${esc(d.pages)}" oninput="day().pages=this.value;save()"></div>`;
+  return tabs+tgl(k)+x}
+ if(sec==='others')return `<div class="card"><h3>Extra events</h3>${listUI('events','Add any event or activity…',true)}</div>`;
+ if(sec==='morning'){const g=GITA[dayIdx()%GITA.length],r=RAM[(dayIdx()+3)%RAM.length];
+  return `${tgl('wakeOn')}${d.wakeOn?`<div class="tm">Adjust time: <input type="time" value="${d.wakeAt||''}" onchange="day().wakeAt=this.value;save();render()"></div>`:''}
+  ${tgl('workoutOn')}${tgl('pujaOn')}
+  <div class="card"><h3>🙏 Thought of the day</h3><div class="quote">“${g[0]}”<small>${g[1]}</small></div><div class="quote">“${r[0]}”<small>${r[1]}</small></div></div>`}
+ if(sec==='goals')return [['daily','📅 Daily goals','Today’s goals','#0090ff,#00d4c8'],['weekly','🗓️ Weekly goals','Goals for this week','#00b36b,#9be000'],['yearly','🏆 Yearly goals','Goals for this year','#7b2ff7,#0090ff']].map(([n,t,ph,g])=>
+   `<div class="gc" style="background:linear-gradient(135deg,${g})"><h3>${t}</h3><div class="in">${listUI(n,'Add: '+ph.toLowerCase()+'…')}</div></div>`).join('');
+ if(sec==='night')return `${tgl('readOn')}<div class="card"><input type="text" placeholder="Book title (optional)" value="${esc(d.bookTitle)}" oninput="day().bookTitle=this.value;save()" style="margin-bottom:8px">
+  <input type="number" min="0" placeholder="Pages read (optional)" value="${esc(d.pages)}" oninput="day().pages=this.value;save()"></div>${tgl('journalOn')}${tgl('manifestOn')}`;
+ return `<div class="card"><h3>Extra events</h3>${listUI('events','Add any event or activity…',true)}</div>
+  <div class="card"><h3>Notes</h3><textarea oninput="day().notes=this.value;save()">${esc(d.notes)}</textarea></div>`}
+
+function chartCard(){const s=sec,a=[];
+  for(let i=13;i>=0;i--){const dd=new Date();dd.setDate(dd.getDate()-i);const ds=iso(dd);
+    a.push(`<button class="bar ${ds===date?'on':''}" onclick="go('${ds}')" title="${fmt(ds)}: ${secPct(s,ds)}%"><i style="height:${Math.max(4,secPct(s,ds))}%"></i>${dd.getDate()}</button>`)}
+  const n=streak(ds=>secPct(s,ds));
+  const keys=Object.keys(S.days).filter(ds=>items(s,ds).length&&(secPct(s,ds)>0||s==='goals'||s==='others')).sort().reverse().slice(0,3);
+  return (s==='others'?'':`<div class="card"><h3>📈 Streak chart</h3><span class="streak">🔥 ${n} day${n===1?'':'s'} streak</span>
+  <div class="small" style="margin-top:6px">A day counts when at least one item is done. Last 14 days (tap a bar to open that day):</div><div class="chart">${a.join('')}</div></div>`)+`
+  <div class="card"><h3>📚 Past records</h3>${keys.map(ds=>`<button class="hist ${ds===date?'on':''}" onclick="go('${ds}')"><b>${fmt(ds)}</b><span>${esc(summary(s,ds))}</span><b>${secPct(s,ds)}%</b></button>`).join('')||'<div class="small">Records will appear here as you use the tracker.</div>'}
+  <div class="small">Showing the last 3 records. Open older days with the date picker at the top${s==='others'?'':' or the streak chart'}.</div></div>`}
+
+let lastP=0;
+function go(ds){date=ds;render();window.scrollTo({top:0,behavior:'smooth'})}
+function render(){
+  const h=new Date().getHours();$('hi').textContent=h<12?'Good morning ☀️':h<17?'Good afternoon 🌤':h<21?'Good evening 🌆':'Good night 🌙';
+  $('dt').textContent=new Date(date+'T00:00').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(date===TODAY?' · Today':' · Past record');
+  $('dp').value=date;
+  const p=allPct(date);$('pct').textContent=p+'%';$('arc').style.strokeDashoffset=195-195*p/100;
+  if(p===100&&lastP<100)toast('🎉 Perfect day!');lastP=p;
+  $('main').innerHTML=Object.entries(SECS).map(([k,s])=>`<button class="${k===sec?'on':''}" style="background:${s.bg}" onclick="sec='${k}';render()">${s.n} ${secPct(k,date)}%</button>`).join('');
+  const s=SECS[sec];
+  $('view').innerHTML=`<div class="panel" style="background:${s.bg};--c:${s.c}">${body()}${chartCard()}</div>`}
+$('dp').onchange=e=>{if(e.target.value){date=e.target.value;render()}};
+render();
+</script>
+</body>
+</html>
