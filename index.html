@@ -89,7 +89,7 @@ li button{background:none;border:0;color:var(--muted);font-size:18px}
 const K='daily-tracker-v3';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))||JSON.parse(localStorage.getItem('daily-tracker-v2'))||JSON.parse(localStorage.getItem('daily-tracker-v1'))}catch(e){}
-S=S||{};S.days=S.days||{};S.weekly=S.weekly||[];S.yearly=S.yearly||[];
+S=S||{};S.days=S.days||{};S.weekly=S.weekly||[];S.yearly=S.yearly||[];S.monthly=S.monthly||S.yearly.map(i=>({...i}));
 Object.values(S.days).forEach(d=>{ // migrate older records
   if(d.wake&&d.wakeOn===undefined){d.wakeOn=true;d.wakeAt=d.wake}
   if(d.workoutDone&&d.workoutOn===undefined)d.workoutOn=true;
@@ -112,7 +112,7 @@ const RAM=[['Truth and dharma are the root of all happiness. Stay truthful even 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dayOf=ds=>S.days[ds]||(S.days[ds]={daily:[],events:[]});
 const day=()=>dayOf(date);
-const list=n=>n==='weekly'?S.weekly:n==='yearly'?S.yearly:(day()[n]=day()[n]||[]);
+const list=n=>n==='weekly'?S.weekly:n==='monthly'?S.monthly:(day()[n]=day()[n]||[]);
 const $=id=>document.getElementById(id);
 const nowTime=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const fmt=ds=>new Date(ds+'T00:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'});
@@ -177,8 +177,8 @@ function body(){const d=day();
   return `${tgl('wakeOn')}${d.wakeOn?`<div class="tm">Adjust time: <input type="time" value="${d.wakeAt||''}" onchange="day().wakeAt=this.value;save();render()"></div>`:''}
   ${tgl('workoutOn')}${tgl('pujaOn')}
   <div class="card"><h3>🙏 Thought of the day</h3><div class="quote">“${g[0]}”<small>${g[1]}</small></div><div class="quote">“${r[0]}”<small>${r[1]}</small></div></div>`}
- if(sec==='goals')return [['daily','📅 Daily goals','Today’s goals','#0090ff,#00d4c8'],['weekly','🗓️ Weekly goals','Goals for this week','#00b36b,#9be000'],['yearly','🏆 Yearly goals','Goals for this year','#7b2ff7,#0090ff']].map(([n,t,ph,g])=>
-   `<div class="gc" style="background:linear-gradient(135deg,${g})"><h3>${t}</h3><div class="in">${listUI(n,'Add: '+ph.toLowerCase()+'…')}</div></div>`).join('');
+ if(sec==='goals')return [['daily','📅 Daily goals','Today’s goals','#0090ff,#00d4c8'],['weekly','🗓️ Weekly goals','Goals for this week','#00b36b,#9be000'],['monthly','🏆 Monthly goals','Goals for this month','#7b2ff7,#0090ff']].map(([n,t,ph,g])=>
+   `<div class="gc" style="background:linear-gradient(135deg,${g})"><h3>${t}</h3><div class="in">${n==='monthly'?'<div class="small" style="margin-bottom:8px">Stays the same every day until you change it.</div>':''}${listUI(n,'Add: '+ph.toLowerCase()+'…')}</div></div>`).join('');
  if(sec==='night')return `${tgl('readOn')}<div class="card"><input type="text" placeholder="Book title (optional)" value="${esc(d.bookTitle)}" oninput="day().bookTitle=this.value;save()" style="margin-bottom:8px">
   <input type="number" min="0" placeholder="Pages read (optional)" value="${esc(d.pages)}" oninput="day().pages=this.value;save()"></div>${tgl('journalOn')}${tgl('manifestOn')}`;
  return `<div class="card"><h3>Extra events</h3>${listUI('events','Add any event or activity…',true)}</div>
@@ -206,7 +206,7 @@ function render(){
   const s=SECS[sec];
   $('view').innerHTML=`<div class="panel" style="background:${s.bg};--c:${s.c}">${body()}${chartCard()}</div>`}
 $('dp').onchange=e=>{if(e.target.value){date=e.target.value;render()}};
-render();
+save();render();
 </script>
 </body>
 </html>
